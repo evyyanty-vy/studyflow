@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StudyFlow</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:ital,wght@0,300;0,400;0,500;0,600;1,300&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
+</head>
+<body>
+
+  <!-- Background blobs -->
+  <div class="blob blob-1"></div>
+  <div class="blob blob-2"></div>
+  <div class="blob blob-3"></div>
+
+  <div class="app">
+
+    <!-- Header -->
+    <header class="header">
+      <div class="header-left">
+        <span class="logo">study<em>flow</em></span>
+        <span class="date-chip" id="dateChip"></span>
+      </div>
+      <div class="clock" id="clock"></div>
+    </header>
+
+    <!-- Main grid -->
+    <main class="grid">
+
+      <!-- Timer card -->
+      <section class="card card-timer">
+        <div class="card-label">pomodoro timer</div>
+
+        <div class="timer-wrap">
+          <svg class="ring-svg" viewBox="0 0 200 200">
+            <circle class="ring-bg" cx="100" cy="100" r="88"/>
+            <circle class="ring-fg" id="ringFg" cx="100" cy="100" r="88"
+              stroke-dasharray="553" stroke-dashoffset="0"/>
+          </svg>
+          <div class="timer-center">
+            <div class="phase-dot" id="phaseDot"></div>
+            <div class="timer-time" id="timerDisplay">25:00</div>
+            <div class="phase-label" id="phaseLabel">fokus</div>
+          </div>
+        </div>
+
+        <div class="timer-btn-row">
+          <button class="icon-btn" onclick="App.reset()" title="Reset">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+          </button>
+          <button class="play-btn" id="playBtn" onclick="App.toggle()">
+            <svg id="playIcon" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+          </button>
+          <button class="icon-btn" onclick="App.skip()" title="Skip">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m5 4 10 8-10 8zm14 0v16"/></svg>
+          </button>
+        </div>
+
+        <!-- Presets -->
+        <div class="preset-row">
+          <button class="chip active" data-focus="25" data-break="5" onclick="App.setPreset(this)">25 / 5</button>
+          <button class="chip" data-focus="50" data-break="10" onclick="App.setPreset(this)">50 / 10</button>
+          <button class="chip" data-focus="90" data-break="20" onclick="App.setPreset(this)">90 / 20</button>
+        </div>
+
+        <!-- Custom timer -->
+        <details class="custom-details">
+          <summary>ATUR TIMER ✏️</summary>
+          <div class="custom-body">
+            <div class="custom-field">
+              <label>fokus (menit)</label>
+              <input type="number" id="cfInput" value="30" min="1" max="180" />
+            </div>
+            <div class="custom-field">
+              <label>istirahat (menit)</label>
+              <input type="number" id="cbInput" value="5" min="1" max="60" />
+            </div>
+            <button class="btn-apply" onclick="App.applyCustom()">terapkan</button>
+          </div>
+        </details>
+
+        <!-- Streak -->
+        <div class="streak-row">
+          <span class="streak-fire">🔥</span>
+          <span class="streak-num" id="streakNum">0</span>
+          <span class="streak-lbl">hari streak</span>
+          <span class="sess-lbl">· sesi ke-<b id="sessNum">0</b> hari ini</span>
+        </div>
+      </section>
+
+      <!-- Right column -->
+      <div class="right-col">
+
+        <!-- Calendar -->
+        <section class="card card-cal">
+          <div class="card-label">kalender belajar</div>
+          <div class="cal-head">
+            <button class="cal-nav" onclick="Cal.prev()">‹</button>
+            <span id="calTitle"></span>
+            <button class="cal-nav" onclick="Cal.next()">›</button>
+          </div>
+          <div class="cal-grid" id="calGrid"></div>
+        </section>
+
+        <!-- Music -->
+        <section class="card card-music">
+          <div class="card-label">musik kamu</div>
+
+          <div class="music-upload-area" id="uploadArea">
+            <input type="file" id="fileInput" accept="audio/*" multiple style="display:none" onchange="Music.load(this.files)" />
+            <button class="upload-btn" onclick="document.getElementById('fileInput').click()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="22" height="22"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              upload lagu (.mp3, .wav, .ogg)
+            </button>
+            <p class="upload-hint">pilih satu atau banyak file sekaligus</p>
+          </div>
+
+          <div class="now-playing" id="nowPlaying" style="display:none">
+            <div class="np-vinyl" id="npVinyl">
+              <div class="vinyl-inner"></div>
+            </div>
+            <div class="np-info">
+              <div class="np-title" id="npTitle">—</div>
+              <div class="np-controls">
+                <button class="np-btn" onclick="Music.prev()">⏮</button>
+                <button class="np-btn np-play" id="npPlayBtn" onclick="Music.togglePlay()">▶</button>
+                <button class="np-btn" onclick="Music.next()">⏭</button>
+              </div>
+              <div class="vol-row">
+                <span>🔈</span>
+                <input type="range" id="volSlider" min="0" max="1" step="0.01" value="0.7" oninput="Music.setVol(this.value)" />
+                <span>🔊</span>
+              </div>
+            </div>
+          </div>
+
+          <ul class="playlist" id="playlist"></ul>
+        </section>
+
+      </div>
+
+    </main>
+
+    <!-- Toast -->
+    <div class="toast" id="toast"></div>
+
+  </div>
+
+  <audio id="audioEl"></audio>
+  <script src="js/app.js"></script>
+</body>
+</html>
